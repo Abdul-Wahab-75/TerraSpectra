@@ -1,0 +1,6 @@
+feature_space,n_features,cv_accuracy,cv_macro_f1,cv_balanced_acc
+hybrid,20,0.8054,0.7848,0.788
+full_bands,180,0.8021,0.7666,0.7692
+raw_180,180,0.7715,0.752,0.7588
+biomarkers,12,0.7645,0.7352,0.7388
+pca,8,0.7198,0.6908,0.6991

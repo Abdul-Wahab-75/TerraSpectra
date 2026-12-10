@@ -1,0 +1,4 @@
+run_id,model_name,feature_space,accuracy,macro_f1,weighted_f1,balanced_accuracy,timestamp
+run_1794478767_random_forest_baseline,Random Forest Baseline,20-D Hybrid,0.8305,0.851,0.825,0.8643,2026-11-12 15:49:27
+run_1794478767_random_forest_optimized,Random Forest Optimized,20-D Hybrid,0.7966,0.8167,0.801,0.8274,2026-11-12 15:49:27
+run_1794478767_svm_optimized,SVM Optimized,20-D Hybrid,0.7627,0.7514,0.748,0.7607,2026-11-12 15:49:27

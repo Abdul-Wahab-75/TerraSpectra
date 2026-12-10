@@ -1,0 +1,6 @@
+severity_level,stage_name,precision,recall,f1_score,support
+0,Level 0: Healthy,0.84,0.875,0.8571,24
+1,Level 1: Infected (Asymptomatic),0.7273,0.5714,0.64,14
+2,Level 2: Mild Wilt (1-33%),0.7778,0.875,0.8235,8
+3,Level 3: Moderate Wilt (34-66%),0.875,1.0,0.9333,7
+4,Level 4: Severe Wilt (67-100%),1.0,1.0,1.0,6

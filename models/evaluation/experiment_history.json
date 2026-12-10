@@ -1,0 +1,54 @@
+[
+  {
+    "run_id": "run_1794478767_random_forest_baseline",
+    "timestamp": "2026-11-12 15:49:27",
+    "model_name": "Random Forest Baseline",
+    "feature_space": "20-D Hybrid",
+    "hyperparameters": {
+      "n_estimators": 150,
+      "max_depth": 8
+    },
+    "metrics": {
+      "accuracy": 0.8305,
+      "macro_f1": 0.851,
+      "weighted_f1": 0.825,
+      "balanced_accuracy": 0.8643
+    },
+    "artifacts": {}
+  },
+  {
+    "run_id": "run_1794478767_svm_optimized",
+    "timestamp": "2026-11-12 15:49:27",
+    "model_name": "SVM Optimized",
+    "feature_space": "20-D Hybrid",
+    "hyperparameters": {
+      "C": 5.0,
+      "gamma": "auto"
+    },
+    "metrics": {
+      "accuracy": 0.7627,
+      "macro_f1": 0.7514,
+      "weighted_f1": 0.748,
+      "balanced_accuracy": 0.7607
+    },
+    "artifacts": {}
+  },
+  {
+    "run_id": "run_1794478767_random_forest_optimized",
+    "timestamp": "2026-11-12 15:49:27",
+    "model_name": "Random Forest Optimized",
+    "feature_space": "20-D Hybrid",
+    "hyperparameters": {
+      "n_estimators": 200,
+      "max_depth": 6,
+      "min_samples_split": 3
+    },
+    "metrics": {
+      "accuracy": 0.7966,
+      "macro_f1": 0.8167,
+      "weighted_f1": 0.801,
+      "balanced_accuracy": 0.8274
+    },
+    "artifacts": {}
+  }
+]

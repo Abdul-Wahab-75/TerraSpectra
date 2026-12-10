@@ -1,0 +1,7 @@
+Domain,Range_nm,Diagnostic_Peak_nm,Biophysical_Mechanism
+Blue-Green Absorption,400 - 550 nm,505 nm,Chlorophyll a/b and carotenoid absorption; membrane oxidation reduces pigment density.
+Green-Amber Reflectance & Xanthophyll Shift,550 - 620 nm,601.12 nm,Xanthophyll cycle epoxidation under stress; yellowing/chlorosis causes maximal reflectance rise (F-score = 56.4).
+Red Chlorophyll Well,650 - 680 nm,665 nm,Primary light-harvesting complex absorption; wilt damages chloroplast thylakoid integrity.
+Red Edge Transition Inflection,690 - 740 nm,715 nm,Blue shift of red edge inflection as cellular tissue structure collapses.
+Near-Infrared (NIR) Mesophyll Plate,750 - 900 nm,810 nm,Internal scattering by spongy mesophyll air cavities; vascular blockage causes parenchymal collapse and NIR drop.
+NIR Water Absorption Band,930 - 980 nm,960 nm,O-H bond overtone vibration; vascular occlusion causes profound dehydration and water absorption attenuation.

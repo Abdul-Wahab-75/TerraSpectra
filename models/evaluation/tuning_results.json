@@ -1,0 +1,24 @@
+{
+  "random_forest": {
+    "best_params": {
+      "max_depth": 6,
+      "max_features": "sqrt",
+      "min_samples_split": 3,
+      "n_estimators": 200
+    },
+    "cv_best_macro_f1": 0.8017,
+    "test_accuracy": 0.7966,
+    "test_macro_f1": 0.8167,
+    "test_balanced_accuracy": 0.8274
+  },
+  "support_vector_machine": {
+    "best_params": {
+      "svm__C": 5.0,
+      "svm__gamma": "auto"
+    },
+    "cv_best_macro_f1": 0.8384,
+    "test_accuracy": 0.7627,
+    "test_macro_f1": 0.7514,
+    "test_balanced_accuracy": 0.7607
+  }
+}

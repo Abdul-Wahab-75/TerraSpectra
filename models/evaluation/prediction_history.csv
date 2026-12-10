@@ -1,0 +1,7 @@
+timestamp,specimen_id,predicted_level,severity_label,confidence_pct,ground_truth,NDVI,PRI,CI_green,WBI
+2026-12-01 17:24:13,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051
+2026-12-01 17:24:55,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051
+2026-12-01 17:27:53,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051
+2026-12-01 17:28:01,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051
+2026-12-09 18:17:31,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051
+2026-12-09 18:18:49,Level0_001,0,Healthy,98.85,Healthy,0.6613,0.1657,3.3489,1.051

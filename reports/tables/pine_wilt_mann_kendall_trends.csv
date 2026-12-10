@@ -1,0 +1,17 @@
+specimen_name,spectral_index,S,Z,kendall_tau,p_value,sen_slope_per_step,significant_alpha_05,trend_direction,abrupt_change_day,persistence_mae,linear_trend_mae
+Mature Needles (Specimen B),NDVI,-39,-2.9583,-0.7091,0.00309,-0.01206,True,Decreasing,18,0.10382,0.07287
+Mature Needles (Specimen B),NDRE,-37,-2.8026,-0.6727,0.00507,-0.02455,True,Decreasing,18,0.09768,0.07515
+Mature Needles (Specimen B),PRI,-39,-2.9583,-0.7091,0.00309,-0.00853,True,Decreasing,36,0.02913,0.02694
+Mature Needles (Specimen B),PSRI,7,0.4671,0.1273,0.64043,0.00041,False,No Significant Trend,15,0.03562,0.02908
+Mature Needles (Specimen B),CI_green,-37,-2.8026,-0.6727,0.00507,-0.27634,True,Decreasing,21,1.06657,0.90229
+Mature Needles (Specimen B),WBI,-21,-1.557,-0.3818,0.11947,-0.00144,False,No Significant Trend,3,0.01292,0.0157
+Mature Needles (Specimen B),MSI_SWIR,25,1.8684,0.4545,0.06171,0.01201,False,No Significant Trend,6,0.08091,0.09066
+Mature Needles (Specimen B),NDWI_SWIR,-25,-1.8684,-0.4545,0.06171,-0.00917,False,No Significant Trend,6,0.0668,0.07949
+Young Needles (Specimen A),NDVI,5,0.3114,0.0909,0.7555,0.00129,False,No Significant Trend,9,0.03666,0.03788
+Young Needles (Specimen A),NDRE,-17,-1.2456,-0.3091,0.21291,-0.0081,False,No Significant Trend,3,0.03646,0.02772
+Young Needles (Specimen A),PRI,-31,-2.3355,-0.5636,0.01952,-0.00641,True,Decreasing,27,0.01375,0.02068
+Young Needles (Specimen A),PSRI,-9,-0.6228,-0.1636,0.53342,-0.00215,False,No Significant Trend,3,0.01233,0.00876
+Young Needles (Specimen A),CI_green,-15,-1.0899,-0.2727,0.27576,-0.09149,False,No Significant Trend,3,0.88569,0.90425
+Young Needles (Specimen A),WBI,-19,-1.4013,-0.3455,0.16112,-0.00409,False,No Significant Trend,3,0.03175,0.02606
+Young Needles (Specimen A),MSI_SWIR,21,1.557,0.3818,0.11947,0.0102,False,No Significant Trend,6,0.05881,0.04191
+Young Needles (Specimen A),NDWI_SWIR,-21,-1.557,-0.3818,0.11947,-0.01023,False,No Significant Trend,6,0.06228,0.04432

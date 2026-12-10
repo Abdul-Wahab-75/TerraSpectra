@@ -1,0 +1,21 @@
+feature_index,feature_name,mean,std,spearman_rho,p_value,trend_with_wilt
+10,PRI,0.1397,0.0289,-0.9159,2.3369630520017954e-117,Decreases with Wilt
+15,Chl_Depth,0.0476,0.0229,-0.8127,3.225610532952899e-70,Decreases with Wilt
+8,NDVI,0.6216,0.0734,-0.7888,1.8175345646462314e-63,Decreases with Wilt
+17,Stat_Std,0.1632,0.0195,-0.7786,7.5491021126302e-61,Decreases with Wilt
+11,CI_green,3.0063,0.662,-0.7597,2.5521015425327073e-56,Decreases with Wilt
+12,CI_rededge,0.2893,0.0548,-0.627,2.0220119744303515e-33,Decreases with Wilt
+0,PC1,0.0,0.4884,0.6187,2.4031890468853115e-32,Increases with Wilt
+19,Stat_Kurt,-1.8623,0.0309,0.5797,1.0640982500246756e-27,Increases with Wilt
+18,Stat_Skew,-0.0686,0.0355,-0.5317,8.870993443803614e-23,Decreases with Wilt
+16,Stat_Mean,0.2614,0.0181,-0.4941,1.9310149253182578e-19,Decreases with Wilt
+9,NDRE,0.0576,0.0108,-0.4484,6.689552535373389e-16,Decreases with Wilt
+2,PC3,-0.0,0.1501,0.3042,1.0936300586693075e-07,Increases with Wilt
+1,PC2,0.0,0.2522,0.2698,2.7810794153053278e-06,Increases with Wilt
+13,WBI,1.0178,0.0197,0.1512,0.009526008042801003,Increases with Wilt
+4,PC5,0.0,0.0714,-0.0689,0.23957174024842434,Decreases with Wilt
+7,PC8,-0.0,0.0222,-0.0632,0.28110088139521816,Decreases with Wilt
+5,PC6,0.0,0.0443,-0.0614,0.29452039592918905,Decreases with Wilt
+3,PC4,0.0,0.0964,0.0468,0.42524167696001514,Increases with Wilt
+6,PC7,-0.0,0.029,0.0197,0.7374341560244464,Increases with Wilt
+14,REP_nm,691.6201,0.0,,,Increases with Wilt

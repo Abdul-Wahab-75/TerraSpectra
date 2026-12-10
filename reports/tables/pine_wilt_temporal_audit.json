@@ -1,0 +1,29 @@
+{
+  "primary_dataset": "Tomato Bacterial Wilt (N=293 plants, 400-1000 nm, cross-sectional)",
+  "primary_capability": "Disease Severity Classification & Pre-Symptomatic Detection (no repeated time-series)",
+  "secondary_dataset": "Pine Wilt Disease Early Monitoring (11 longitudinal dates, Day 0-36, 350-2400 nm)",
+  "domain_distinction": "Forestry pathology (Bursaphelenchus xylophilus in pine needles), NOT annual agricultural crop disease",
+  "temporal_sample_size": "2 longitudinal branch trajectories (Young vs Mature needles) across 11 dates",
+  "forecasting_boundary": "Supports statistical trend analysis (Mann-Kendall), ATSI sensitivity ranking, and abrupt change detection; N=2 trajectories is insufficient to train supervised multi-plant future disease forecasting models.",
+  "observation_dates": [
+    "2024.07.03",
+    "2024.07.06",
+    "2024.07.09",
+    "2024.07.12",
+    "2024.07.18",
+    "2024.07.21",
+    "2024.07.24",
+    "2024.07.30",
+    "2024.08.02",
+    "2024.08.05",
+    "2024.08.08"
+  ],
+  "num_dates": 11,
+  "day_span": "Day 0 to Day 36",
+  "overlapping_bands": 2051,
+  "wavelength_range_nm": "350-2400 nm",
+  "specimens": [
+    "Young Needles (Specimen A)",
+    "Mature Needles (Specimen B)"
+  ]
+}

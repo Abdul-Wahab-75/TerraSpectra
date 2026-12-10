@@ -1,0 +1,7 @@
+configuration,window_length,polyorder,mean_l2_residual,max_distortion,noise_attenuation_pct
+"SG(7, 2)",7,2,0.00491,0.00449,48.74
+"SG(11, 2) [Production Standard]",11,2,0.00809,0.0046,56.03
+"SG(15, 2)",15,2,0.01508,0.00804,61.74
+"SG(7, 3)",7,3,0.00478,0.00323,48.29
+"SG(11, 3)",11,3,0.00801,0.00407,55.93
+"SG(15, 3)",15,3,0.01503,0.00804,61.7

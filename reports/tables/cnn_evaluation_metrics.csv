@@ -1,0 +1,2 @@
+model_name,test_accuracy,macro_f1,weighted_f1,balanced_accuracy
+1D-CNN (PyTorch),0.1186,0.1108,0.0573,0.2286
