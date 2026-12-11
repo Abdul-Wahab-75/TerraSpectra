@@ -1,79 +1,91 @@
 """
-Page 1: Dataset Overview & Upload
+Page 1: Explore Data — Plant Samples & Upload
+Simple, clean explorer for the 293 Tomato Bacterial Wilt leaf samples.
 """
+
 import os
 import sys
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src")))
+base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+if os.path.join(base_dir, "src") not in sys.path:
+    sys.path.insert(0, os.path.join(base_dir, "src"))
+
 from data.loader import load_tomato_dataset_with_fallback, get_wavelength_grid
 from data.validator import DataValidator
 from preprocessing.spectral_reader import SpectralReader
+from dashboard.components.ui_theme import apply_clean_theme, plain_summary, FRIENDLY_STAGES
 
 try:
-    st.set_page_config(page_title="Dataset Overview — TerraSpectra", page_icon="📂", layout="wide")
+    st.set_page_config(page_title="Explore Data — TerraSpectra", page_icon="📂", layout="wide")
 except Exception:
     pass
 
-st.title("📂 Dataset Overview & Specimen Catalog")
-st.markdown("Explore verified tomato plant specimens from the Specim IQ hyperspectral sensor.")
-
-base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+apply_clean_theme()
+st.title("📂 Explore the Plant Dataset")
+plain_summary("We studied <strong>293 tomato plants</strong> across <strong>5 stages</strong> — from completely Healthy (Level 0) to Severe Wilting (Level 4), including hidden early infection (Level 1).")
 
 try:
     X, y, df_meta, source_mode = load_tomato_dataset_with_fallback(base_dir)
-    if source_mode == "processed_cache":
-        st.info("Running on portable GitHub processed cache (`data/processed/`, 293 verified specimens). Place raw `.mat` files in `data/raw/` for pixel-level cubes.")
+    df_meta = df_meta.copy()
+    df_meta["Stage"] = df_meta["severity_level"].map(lambda k: f"Level {k}: {FRIENDLY_STAGES[k]}")
 
-    tab1, tab2, tab3 = st.tabs(["📊 Class Distribution", "🔍 Specimen Inspector", "⬆️ Upload .mat Spectrum"])
+    tab1, tab2, tab3 = st.tabs(["📊 How Many Plants?", "🔍 Inspect One Leaf", "⬆️ Upload Your Own File"])
 
     with tab1:
-        st.subheader("Foliar Wilt Severity Breakdown")
-        counts = df_meta["severity_name"].value_counts()
-        st.bar_chart(counts)
-        display_cols = [c for c in ["sample_id", "severity_level", "severity_name", "split"] if c in df_meta.columns]
-        st.dataframe(df_meta[display_cols], use_container_width=True)
+        counts_df = df_meta["Stage"].value_counts().sort_index().reset_index()
+        counts_df.columns = ["Health Stage", "Number of Plants"]
+        fig = px.bar(
+            counts_df, x="Health Stage", y="Number of Plants",
+            color="Health Stage", text="Number of Plants",
+            color_discrete_sequence=["#2E7D32", "#7CB342", "#FBC02D", "#FB8C00", "#D32F2F"]
+        )
+        fig.update_layout(showlegend=False, height=360, yaxis_title="Plant Count", xaxis_title="")
+        st.plotly_chart(fig, width="stretch")
+
+        cols = [c for c in ["sample_id", "Stage", "split"] if c in df_meta.columns]
+        st.dataframe(df_meta[cols].rename(columns={"sample_id": "Sample ID", "split": "Data Split"}), width="stretch")
 
     with tab2:
-        st.subheader("Inspect Specimen Spectral Signature")
-        sample_choice = st.selectbox("Select Specimen:", df_meta["sample_id"].tolist())
+        sample_choice = st.selectbox("Choose a plant sample:", df_meta["sample_id"].tolist())
         if sample_choice:
-            sample_row = df_meta[df_meta["sample_id"] == sample_choice].iloc[0]
-            spe = X[int(sample_row["spectrum_index"])]
-            indices = SpectralReader.calculate_vegetation_indices(spe)
+            row = df_meta[df_meta["sample_id"] == sample_choice].iloc[0]
+            spe = X[int(row["spectrum_index"])]
+            ind = SpectralReader.calculate_vegetation_indices(spe)
 
             c1, c2, c3, c4 = st.columns(4)
-            c1.metric("Clinical Severity", sample_row["severity_name"])
-            c2.metric("NDVI", f"{indices['NDVI']:.3f}")
-            c3.metric("PRI", f"{indices['PRI']:.3f}")
-            c4.metric("Chlorophyll Index", f"{indices['CI_green']:.2f}")
+            c1.metric("True Stage", FRIENDLY_STAGES[int(row["severity_level"])])
+            c2.metric("Greenness (NDVI)", f"{ind['NDVI']:.2f}")
+            c3.metric("Light Stress (PRI)", f"{ind['PRI']:.3f}")
+            c4.metric("Water Content", f"{ind['WBI']:.2f}")
 
-            chart_df = pd.DataFrame({
-                "Wavelength (nm)": get_wavelength_grid(180),
-                "Reflectance": spe
-            })
-            st.line_chart(chart_df, x="Wavelength (nm)", y="Reflectance")
+            chart_df = pd.DataFrame({"Light Color Wavelength (nm)": get_wavelength_grid(180), "Reflected Light": spe})
+            fig_s = px.line(chart_df, x="Light Color Wavelength (nm)", y="Reflected Light", title=f"Light Signature for {sample_choice}")
+            fig_s.update_traces(line_color="#4CAF50", line_width=2.5)
+            fig_s.update_layout(height=350)
+            st.plotly_chart(fig_s, width="stretch")
 
     with tab3:
-        st.subheader("Upload Custom Hyperspectral Vector (.mat)")
-        u_file = st.file_uploader("Choose a .mat file containing 180 bands", type=["mat"])
+        st.markdown("Upload a `.mat` leaf spectrum file with 180 light readings to validate its format.")
+        u_file = st.file_uploader("Choose a .mat file", type=["mat"])
         if u_file is not None:
             try:
                 u_spe = SpectralReader.load_from_mat(u_file)
                 u_val = DataValidator.validate_spectrum(u_spe)
                 if u_val["valid"]:
-                    st.success("Valid 180-band hyperspectral signature loaded!")
+                    st.success("Valid 180-reading leaf file loaded!")
                     u_ind = SpectralReader.calculate_vegetation_indices(u_spe)
-                    st.json(u_ind)
-                    u_chart = pd.DataFrame({
-                        "Wavelength (nm)": get_wavelength_grid(180),
-                        "Reflectance": u_spe
-                    })
-                    st.line_chart(u_chart, x="Wavelength (nm)", y="Reflectance")
+                    m1, m2, m3 = st.columns(3)
+                    m1.metric("Greenness (NDVI)", f"{u_ind['NDVI']:.2f}")
+                    m2.metric("Light Stress (PRI)", f"{u_ind['PRI']:.3f}")
+                    m3.metric("Chlorophyll", f"{u_ind['CI_green']:.2f}")
                 else:
-                    st.error(f"Validation failed: {u_val['issues']}")
+                    st.error(f"File rejected: {u_val['issues']}")
             except Exception as e:
-                st.error(f"Could not read .mat file: {str(e)}")
+                st.error(f"Could not read file: {str(e)}")
 except Exception as e:
-    st.error(f"Dataset could not be loaded: {str(e)}")
+    st.error(f"Could not load dataset: {str(e)}")

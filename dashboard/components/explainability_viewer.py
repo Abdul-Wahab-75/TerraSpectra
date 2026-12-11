@@ -1,59 +1,57 @@
 """
 TerraSpectra Dashboard Explainability Viewer Component
-Author: Abdul (Backend & Dashboard Specialist)
-Day 11 Integration: Interactive Plotly charts for local single-specimen attribution
-and global permutation importance.
+Renders clean, plain-English bar charts showing what clues pushed a plant diagnosis
+and which clues matter most overall.
 """
 
 import pandas as pd
 import plotly.graph_objects as go
+from dashboard.components.ui_theme import friendly_feature_label
 
 
-def build_local_attribution_chart(df_attr: pd.DataFrame, target_label: str, base_prior: float, pred_prob: float, top_n: int = 10) -> go.Figure:
-    """Renders horizontal diverging bar chart of top positive/negative tree-path feature attributions."""
-    top_df = df_attr.head(top_n).iloc[::-1]
-    colors = ["#D32F2F" if v >= 0 else "#1976D2" for v in top_df["contribution"]]
+def build_local_attribution_chart(df_attr: pd.DataFrame, target_label: str, base_prior: float, pred_prob: float, top_n: int = 8) -> go.Figure:
+    """Renders horizontal bar chart of top clues pushing or pulling the prediction."""
+    top_df = df_attr.head(top_n).iloc[::-1].copy()
+    labels = [friendly_feature_label(f) for f in top_df["feature"]]
+    colors = ["#2E7D32" if v >= 0 else "#C62828" for v in top_df["contribution"]]
 
     fig = go.Figure(go.Bar(
-        x=top_df["contribution"],
-        y=top_df["feature"],
+        x=top_df["contribution"] * 100,
+        y=labels,
         orientation="h",
         marker_color=colors,
-        text=[f"{v:+.3f}" for v in top_df["contribution"]],
+        text=[f"{v*100:+.1f}%" for v in top_df["contribution"]],
         textposition="outside",
-        hovertemplate="Feature: %{y}<br>Value: %{customdata:.3f}<br>Probability Impact: %{x:+.4f}<extra></extra>",
-        customdata=top_df["feature_value"]
+        hovertemplate="Clue: %{y}<br>Score Change: %{x:+.1f}%<extra></extra>",
     ))
-    fig.add_vline(x=0, line_color="black", line_width=1)
+    fig.add_vline(x=0, line_color="#9CA3AF", line_width=1)
     fig.update_layout(
-        title=f"Why Predicted {target_label}? (Prior: {base_prior:.2f} → Prob: {pred_prob:.2f})",
-        xaxis_title="Additive Probability Contribution (ΔP)",
-        yaxis_title="20-D Hybrid Feature",
-        template="plotly_white",
-        height=400,
-        margin=dict(l=40, r=50, t=55, b=40)
+        title=f"Why the Model Chose '{target_label}' (Confidence: {pred_prob*100:.0f}%)",
+        xaxis_title="Impact on Confidence (%) — Green = Supports, Red = Against",
+        yaxis_title="",
+        height=370,
+        margin=dict(l=20, r=45, t=50, b=40),
     )
     return fig
 
 
-def build_global_importance_chart(df_perm: pd.DataFrame, top_n: int = 12) -> go.Figure:
-    """Renders global permutation importance chart with error bars."""
-    top_df = df_perm.head(top_n).iloc[::-1]
+def build_global_importance_chart(df_perm: pd.DataFrame, top_n: int = 10) -> go.Figure:
+    """Renders clean horizontal bar chart of the most important leaf clues overall."""
+    top_df = df_perm.head(top_n).iloc[::-1].copy()
+    labels = [friendly_feature_label(f) for f in top_df["feature"]]
     fig = go.Figure(go.Bar(
-        x=top_df["perm_f1_mean"],
-        y=top_df["feature"],
+        x=top_df["perm_f1_mean"] * 100,
+        y=labels,
         orientation="h",
-        error_x=dict(type="data", array=top_df["perm_f1_std"]),
-        marker_color="#2E7D32",
-        text=[f"{v:.3f}" for v in top_df["perm_f1_mean"]],
-        textposition="outside"
+        marker_color="#4CAF50",
+        text=[f"{v*100:.1f}%" for v in top_df["perm_f1_mean"]],
+        textposition="outside",
     ))
     fig.update_layout(
-        title="Global Permutation Importance (Held-out Test Macro F1 Drop)",
-        xaxis_title="Mean Macro F1 Decrease When Shuffled",
-        yaxis_title="Hybrid Feature",
-        template="plotly_white",
-        height=420,
-        margin=dict(l=40, r=40, t=55, b=40)
+        title="Most Useful Clues Across All Plant Checks",
+        xaxis_title="Accuracy Drop If Clue Is Removed (%)",
+        yaxis_title="",
+        height=390,
+        margin=dict(l=20, r=45, t=50, b=40),
     )
     return fig

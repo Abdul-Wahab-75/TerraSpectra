@@ -1,8 +1,6 @@
 """
-Page 4: Model Performance Benchmarking Dashboard
-Author: Abdul (Backend & Dashboard Specialist)
-Day 13 Polish: Connects all 7 evaluated models (LR, RF, SVM, 1D-CNN), confusion matrix,
-per-class error distance audit, global permutation importance, and CNN loss curves.
+Page 4: How Models Performed — Simple Model Comparison & Mistake Check
+Explains which models were tested, why Random Forest won, and what clues mattered most.
 """
 
 import os
@@ -14,59 +12,69 @@ import plotly.figure_factory as ff
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src")))
+base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+if os.path.join(base_dir, "src") not in sys.path:
+    sys.path.insert(0, os.path.join(base_dir, "src"))
 
-from data.loader import SEVERITY_MAPPING
 from dashboard.components.explainability_viewer import build_global_importance_chart
+from dashboard.components.ui_theme import apply_clean_theme, plain_summary, FRIENDLY_STAGES
 
 try:
-    st.set_page_config(page_title="Model Performance — TerraSpectra", page_icon="📊", layout="wide")
+    st.set_page_config(page_title="How Models Performed — TerraSpectra", page_icon="📊", layout="wide")
 except Exception:
     pass
 
-st.title("📊 Model Performance & Comparative Benchmarks")
-st.markdown("Inspect held-out test metrics across 7 models, confusion matrices, error distances, explainability, and 1D-CNN dynamics.")
+apply_clean_theme()
+st.title("📊 How Our Models Performed")
+plain_summary(
+    "We tested <strong>7 models</strong> on <strong>59 unseen test plants</strong>. "
+    "<strong>Random Forest won with 83.1% accuracy</strong> and made <strong>zero serious mistakes</strong> (never mistaking a healthy plant for severe disease)."
+)
 
-base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 eval_dir = os.path.join(base_dir, "models", "evaluation")
 tables_dir = os.path.join(base_dir, "reports", "tables")
-figures_dir = os.path.join(base_dir, "reports", "figures")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "🏆 7-Model Benchmark",
-    "🎯 Confusion & Error Audit",
-    "📈 Per-Class Sensitivity",
-    "🔍 Explainability (Global)",
-    "🧠 1D-CNN Dynamics"
-])
+FRIENDLY_MODEL_NAMES = {
+    "Random Forest Baseline (n=100)": "Random Forest (Winner)",
+    "Random Forest Optimized (Tuned, Balanced)": "Random Forest (Tuned)",
+    "Logistic Regression Baseline": "Logistic Regression (Linear)",
+    "SVM Optimized (C=10, gamma='scale')": "Support Vector Machine (Tuned)",
+    "SVM Baseline (RBF, default C=1)": "Support Vector Machine (Basic)",
+    "Majority Class Baseline": "Simple Guessing Baseline",
+    "PyTorch 1D-CNN (Deep Learning)": "Deep Learning (1D-CNN)",
+}
+
+tab1, tab2, tab3 = st.tabs(["🏆 Model Scoreboard", "🎯 Mistake Check (59 Plants)", "🔍 Top Leaf Clues & Deep Learning Note"])
 
 with tab1:
-    st.subheader("Canonical Held-Out Benchmark (N=59 Test Specimens)")
     eval_csv = os.path.join(tables_dir, "final_model_evaluation_metrics.csv")
     if os.path.exists(eval_csv):
         df_eval = pd.read_csv(eval_csv).sort_values(by="Macro_F1", ascending=False).reset_index(drop=True)
-        st.dataframe(df_eval, use_container_width=True)
+        display_df = pd.DataFrame({
+            "Model Name": [FRIENDLY_MODEL_NAMES.get(m, m) for m in df_eval["Model"]],
+            "What It Used": df_eval["Feature_Space"].replace({"20-D Hybrid": "20 Plant Clues", "180 Raw Bands": "180 Raw Colors", "None": "Always picks Healthy"}),
+            "Overall Accuracy (%)": (df_eval["Accuracy"] * 100).round(1),
+            "Fair Score Across All 5 Stages (%)": (df_eval["Macro_F1"] * 100).round(1),
+        })
 
         fig_b = go.Figure()
-        fig_b.add_trace(go.Bar(x=df_eval["Model"], y=df_eval["Accuracy"] * 100, name="Test Accuracy (%)", marker_color="#1f77b4"))
-        fig_b.add_trace(go.Bar(x=df_eval["Model"], y=df_eval["Macro_F1"] * 100, name="Macro F1 (%)", marker_color="#2E7D32"))
-        fig_b.add_trace(go.Bar(x=df_eval["Model"], y=df_eval["Balanced_Accuracy"] * 100, name="Balanced Accuracy (%)", marker_color="#EF6C00"))
-        fig_b.update_layout(template="plotly_white", height=440, barmode="group", yaxis_title="Score (%)", xaxis_tickangle=-20)
-        st.plotly_chart(fig_b, use_container_width=True)
-    else:
-        st.info("Run Day 10 evaluation suite to populate `final_model_evaluation_metrics.csv`.")
+        fig_b.add_trace(go.Bar(x=display_df["Model Name"], y=display_df["Overall Accuracy (%)"], name="Overall Accuracy (%)", marker_color="#4CAF50"))
+        fig_b.add_trace(go.Bar(x=display_df["Model Name"], y=display_df["Fair Score Across All 5 Stages (%)"], name="Fair Score Across All 5 Stages (%)", marker_color="#1B5E20"))
+        fig_b.update_layout(height=420, barmode="group", yaxis_title="Score (%)", xaxis_tickangle=-18, margin=dict(l=20, r=20, t=30, b=90))
+        st.plotly_chart(fig_b, width="stretch")
+        st.dataframe(display_df, width="stretch")
 
 with tab2:
-    st.subheader("Confusion Matrix & Misclassification Distance Audit (Random Forest Champion)")
     err_csv = os.path.join(tables_dir, "error_analysis_summary.csv")
     if os.path.exists(err_csv):
         err_row = pd.read_csv(err_csv).iloc[0]
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Exact Matches", f"{int(err_row['exact_matches'])} / {int(err_row['total_test_samples'])}")
-        c2.metric("Adjacent Errors (|Δ|=1)", int(err_row["adjacent_stage_errors_dist1"]))
-        c3.metric("Severe Errors (|Δ|≥2)", int(err_row["severe_errors_dist_ge2"]), "Zero multi-stage jumps")
-        c4.metric("Multiclass Log Loss", f"{err_row['multiclass_log_loss']:.4f}")
+        c2.metric("Off by Only 1 Stage", int(err_row["adjacent_stage_errors_dist1"]))
+        c3.metric("Big Mistakes (Off by 2+)", int(err_row["severe_errors_dist_ge2"]), "Zero!")
+        c4.metric("Severe Wilt Catch Rate", "100%", "6 / 6 found")
 
     cm_rf = np.array([
         [21,  3,  0,  0,  0],
@@ -75,55 +83,79 @@ with tab2:
         [ 0,  0,  0,  7,  0],
         [ 0,  0,  0,  0,  6]
     ])
-    class_labels = [f"L{i}: {SEVERITY_MAPPING[i]}" for i in range(5)]
-    norm_mode = st.radio("Display Mode:", ["Raw Specimen Counts", "Normalized Recall (%)"], horizontal=True)
-    if norm_mode.startswith("Normalized"):
-        cm_display = (cm_rf / cm_rf.sum(axis=1, keepdims=True) * 100).round(1)
-        z_text = [[f"{val:.1f}%" for val in row] for row in cm_display]
-    else:
-        cm_display = cm_rf
-        z_text = [[str(val) for val in row] for row in cm_display]
+    cm_cnn = np.array([
+        [0, 0,  8, 16, 0],
+        [0, 0,  3,  9, 2],
+        [0, 0,  0,  4, 4],
+        [0, 0,  0,  1, 6],
+        [0, 0,  0,  0, 6]
+    ])
+    labels = [f"L{i}: {FRIENDLY_STAGES[i]}" for i in range(5)]
 
-    fig_cm = ff.create_annotated_heatmap(
-        z=cm_display, x=class_labels, y=class_labels, annotation_text=z_text, colorscale="Greens", showscale=True
-    )
-    fig_cm.update_layout(template="plotly_white", height=460, xaxis_title="Predicted Stage", yaxis_title="True Stage", yaxis_autorange="reversed")
-    st.plotly_chart(fig_cm, use_container_width=True)
+    cm_left, cm_right = st.columns(2)
+    with cm_left:
+        fig_cm = ff.create_annotated_heatmap(
+            z=cm_rf, x=labels, y=labels, annotation_text=[[str(v) for v in row] for row in cm_rf],
+            colorscale="Greens", showscale=False
+        )
+        fig_cm.update_layout(
+            title="✅ Random Forest (83.1% Acc — Crisp Diagonal)",
+            height=420,
+            xaxis_title="Predicted Stage", yaxis_title="True Condition",
+            yaxis_autorange="reversed"
+        )
+        st.plotly_chart(fig_cm, width="stretch")
+
+    with cm_right:
+        fig_cnn_cm = ff.create_annotated_heatmap(
+            z=cm_cnn, x=labels, y=labels, annotation_text=[[str(v) for v in row] for row in cm_cnn],
+            colorscale="Reds", showscale=False
+        )
+        fig_cnn_cm.update_layout(
+            title="❌ PyTorch 1D-CNN (11.9% Acc — Pushed Healthy into L2/L3)",
+            height=420,
+            xaxis_title="Predicted Stage", yaxis_title="True Condition",
+            yaxis_autorange="reversed"
+        )
+        st.plotly_chart(fig_cnn_cm, width="stretch")
+
+    st.caption("Left: Random Forest predictions sit cleanly along the diagonal. Right: 1D-CNN collapsed and mistook all 24 Healthy leaves for Mild/Moderate disease.")
 
 with tab3:
-    st.subheader("Per-Class Precision, Recall, and F1 Metrics")
-    pc_csv = os.path.join(tables_dir, "per_class_diagnostic_metrics.csv")
-    if os.path.exists(pc_csv):
-        per_class_df = pd.read_csv(pc_csv)
-        fig_cls = go.Figure()
-        fig_cls.add_trace(go.Bar(x=per_class_df["stage_name"], y=per_class_df["precision"], name="Precision", marker_color="#81C784"))
-        fig_cls.add_trace(go.Bar(x=per_class_df["stage_name"], y=per_class_df["recall"], name="Recall", marker_color="#4CAF50"))
-        fig_cls.add_trace(go.Bar(x=per_class_df["stage_name"], y=per_class_df["f1_score"], name="F1-Score", marker_color="#1B5E20"))
-        fig_cls.update_layout(template="plotly_white", height=420, barmode="group", yaxis_title="Score (0 - 1)")
-        st.plotly_chart(fig_cls, use_container_width=True)
-        st.dataframe(per_class_df, use_container_width=True)
+    st.subheader("Visual Proof: Why 1D-CNN Lost (Overfitting on 234 Leaves)")
+    fig_gap = go.Figure(go.Bar(
+        x=["1D-CNN (Training Score)", "1D-CNN (Unseen Test)", "Random Forest (Unseen Test)"],
+        y=[62.0, 11.9, 83.1],
+        marker_color=["#FB8C00", "#D32F2F", "#2E7D32"],
+        text=["62.0%", "11.9%", "83.1%"],
+        textposition="outside"
+    ))
+    fig_gap.update_layout(
+        title="Memorizing vs. Generalizing (Train Score vs. Unseen Test Score)",
+        yaxis_title="Accuracy (%)",
+        yaxis_range=[0, 100],
+        height=340
+    )
+    st.plotly_chart(fig_gap, width="stretch")
 
-with tab4:
-    st.subheader("Global Permutation Importance & Wavelength Attribution")
     perm_csv = os.path.join(tables_dir, "permutation_importance_hybrid.csv")
     if os.path.exists(perm_csv):
         df_perm = pd.read_csv(perm_csv)
-        st.plotly_chart(build_global_importance_chart(df_perm, top_n=12), use_container_width=True)
-    attr_img = os.path.join(figures_dir, "hybrid_feature_wavelength_attribution.png")
-    if os.path.exists(attr_img):
-        st.image(attr_img, caption="20-D Hybrid Drivers and PCA Back-Projected Wavelength Importance (400–1000 nm)", use_container_width=True)
+        st.plotly_chart(build_global_importance_chart(df_perm, top_n=8), width="stretch")
 
-with tab5:
-    st.subheader("PyTorch 1D-CNN Training Dynamics & Small-Sample Diagnostic Finding")
+    st.divider()
+    st.subheader("1D-CNN Training Curve (60 Epochs)")
     cnn_csv = os.path.join(eval_dir, "cnn_training_history.csv")
     if os.path.exists(cnn_csv):
         df_cnn = pd.read_csv(cnn_csv)
-        fig_cnn = make_subplots(rows=1, cols=2, subplot_titles=("Cross-Entropy Loss", "Training Accuracy (%)"))
-        fig_cnn.add_trace(go.Scatter(x=df_cnn["epoch"], y=df_cnn["loss"], mode="lines+markers", name="Loss"), row=1, col=1)
-        fig_cnn.add_trace(go.Scatter(x=df_cnn["epoch"], y=df_cnn["accuracy"] * 100, mode="lines+markers", name="Acc (%)"), row=1, col=2)
-        fig_cnn.update_layout(template="plotly_white", height=400)
-        st.plotly_chart(fig_cnn, use_container_width=True)
-        st.warning(
-            "**Deep Learning Empirical Lesson:** With only $N_{train}=234$ plant specimens, the 47,429-parameter PyTorch 1D-CNN "
-            "achieves **11.86% test accuracy** (`0.1108` Macro F1) compared to **83.05%** (`0.8508` Macro F1) for Random Forest on engineered 20-D Hybrid features."
-        )
+        fig_cnn = make_subplots(rows=1, cols=2, subplot_titles=("Training Error Going Down", "Training Score Going Up (%)"))
+        fig_cnn.add_trace(go.Scatter(x=df_cnn["epoch"], y=df_cnn["loss"], mode="lines", name="Error", line=dict(color="#C62828")), row=1, col=1)
+        fig_cnn.add_trace(go.Scatter(x=df_cnn["epoch"], y=df_cnn["accuracy"] * 100, mode="lines", name="Train Accuracy (%)", line=dict(color="#2E7D32")), row=1, col=2)
+        fig_cnn.update_layout(height=320, showlegend=False)
+        st.plotly_chart(fig_cnn, width="stretch")
+
+    st.info(
+        "**Key Takeaway for Review:** Neural networks normally need thousands of training photos. "
+        "With only **234 training plants**, our 1D-CNN memorized training curves and scored **11.9%** on unseen plants, "
+        "proving that combining plant-science clues with **Random Forest (83.1%)** is the right choice for small datasets."
+    )
